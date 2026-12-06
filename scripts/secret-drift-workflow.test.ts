@@ -13,13 +13,19 @@ const source = readFileSync(
   "utf8",
 );
 const workflow = Bun.YAML.parse(source) as {
-  jobs: { audit: { steps: Step[]; "continue-on-error"?: boolean } };
+  jobs: {
+    audit: {
+      permissions?: Record<string, string>;
+      steps: Step[];
+      "continue-on-error"?: boolean;
+    };
+  };
 };
 const job = workflow.jobs.audit;
 const steps = job.steps;
 
-describe("secret drift workflow failure isolation", () => {
-  test("installs once before either audit and exposes the actual install outcome", () => {
+describe("secret drift workflow", () => {
+  test("installs once before the Cloudflare secret audit", () => {
     const installs = steps.filter((step) => step.run === "bun install --frozen-lockfile");
     expect(installs).toHaveLength(1);
     expect(installs[0]?.id).toBe("install");
@@ -28,16 +34,15 @@ describe("secret drift workflow failure isolation", () => {
     );
   });
 
-  test("allows the second audit after failure but excludes cancellation and unsuccessful setup", () => {
+  test("retains the Cloudflare secret audit and retires the Infisical step and OIDC permission", () => {
     const audits = steps.filter((step) => step.run?.startsWith("bun run audit:"));
-    expect(audits.map((step) => step.run)).toEqual([
-      "bun run audit:secrets",
-      "bun run audit:infisical",
-    ]);
+    expect(audits.map((step) => step.run)).toEqual(["bun run audit:secrets"]);
     expect(audits[0]?.if).toBeUndefined();
-    // A status function overrides GitHub's implicit success() guard. Pin the
-    // setup and cancellation guards too; hosted runs prove scheduler behavior.
-    expect(audits[1]?.if).toBe(`\${{ !cancelled() && steps.install.outcome == 'success' }}`);
+    expect(job.permissions).toEqual({ contents: "read" });
+    expect(source).not.toContain("audit:infisical");
+    expect(source).not.toContain("INFISICAL_MACHINE_IDENTITY_ID");
+    expect(source).not.toContain("INFISICAL_OIDC_AUDIENCE");
+    expect(source).not.toContain("id-token");
   });
 
   test("neither audit nor setup failure is converted into job success", () => {
