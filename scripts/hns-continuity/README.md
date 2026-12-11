@@ -23,8 +23,8 @@ checkout and install the hash-locked DNSSEC dependencies. Put that environment's
 `bin` directory on `PATH` for every ceremony command.
 
 ```sh
-rtk proxy python3 -m venv /tmp/hns-continuity-python
-rtk proxy /tmp/hns-continuity-python/bin/pip install --require-hashes -r scripts/hns-continuity/requirements.txt
+python3 -m venv /tmp/hns-continuity-python
+/tmp/hns-continuity-python/bin/pip install --require-hashes -r scripts/hns-continuity/requirements.txt
 ```
 
 The operator needs authenticated Infisical access to
@@ -39,7 +39,7 @@ directory must not exist. Supply the retained root and primary SSH destination
 from the deployment record; neither is a runtime default.
 
 ```sh
-rtk proxy infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-continuity.ts observe --root ROOT --ssh-host OPERATOR@PRIMARY --directory /absolute/ceremony-directory
+infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-continuity.ts observe --root ROOT --ssh-host OPERATOR@PRIMARY --directory /absolute/ceremony-directory
 ```
 
 `observe` uses a read-only database transaction and makes no production writes.
@@ -56,9 +56,9 @@ verifies the retained DNS signatures and certificate again and recomputes all
 candidate artifacts before opening the promotion transaction.
 
 ```sh
-rtk proxy infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-continuity.ts dry-run --directory /absolute/ceremony-directory --confirm-sha256 REVIEWED_SHA256
-rtk proxy infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-continuity.ts rehearse --directory /absolute/ceremony-directory --confirm-sha256 REVIEWED_SHA256
-rtk proxy infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-continuity.ts commit --directory /absolute/ceremony-directory --confirm-sha256 REVIEWED_SHA256
+infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-continuity.ts dry-run --directory /absolute/ceremony-directory --confirm-sha256 REVIEWED_SHA256
+infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-continuity.ts rehearse --directory /absolute/ceremony-directory --confirm-sha256 REVIEWED_SHA256
+infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-continuity.ts commit --directory /absolute/ceremony-directory --confirm-sha256 REVIEWED_SHA256
 ```
 
 `dry-run` is read-only. `rehearse` executes the complete transaction and rolls it

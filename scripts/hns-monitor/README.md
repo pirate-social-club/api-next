@@ -42,7 +42,7 @@ read-only database role is preferred; the command itself always starts a
 repeatable-read, read-only transaction with a ten-second statement timeout.
 
 ```sh
-rtk proxy infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-monitor.ts --config /absolute/monitor.json --dry-run
+infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-monitor.ts --config /absolute/monitor.json --dry-run
 ```
 
 Dry-run creates no receipt database and makes no outbound alert request. It
@@ -124,7 +124,7 @@ Only HTTP200 with the exact OK acknowledgment counts as delivery; unknown and
 rate-limited checks also return HTTP200 and must remain failures.
 
 ```sh
-HNS_HEALTHCHECK_URL_FILE=/private/monitor-check-url rtk proxy infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-monitor.ts --config /absolute/monitor.json --healthcheck-sender /absolute/ping-healthcheck.py --deliver
+HNS_HEALTHCHECK_URL_FILE=/private/monitor-check-url infisical run --env=prod --path=/services/api-next/operator --silent -- bun scripts/hns-monitor.ts --config /absolute/monitor.json --healthcheck-sender /absolute/ping-healthcheck.py --deliver
 HNS_HEALTHCHECK_URL_FILE=/private/fixture-check-url bun scripts/hns-monitor.ts --healthcheck-sender /absolute/ping-healthcheck.py --delivery-test --delivery-state failure
 HNS_HEALTHCHECK_URL_FILE=/private/fixture-check-url bun scripts/hns-monitor.ts --healthcheck-sender /absolute/ping-healthcheck.py --delivery-test --delivery-state success
 ```
@@ -143,7 +143,7 @@ missing-run coverage.
 Build the standalone bundle from the reviewed source with frozen dependencies:
 
 ```sh
-rtk bun build scripts/hns-monitor.ts --target=bun --outfile=/absolute/release/hns-monitor.mjs
+bun build scripts/hns-monitor.ts --target=bun --outfile=/absolute/release/hns-monitor.mjs
 ```
 
 The adjacent systemd units are installation templates, not evidence of deployment.
